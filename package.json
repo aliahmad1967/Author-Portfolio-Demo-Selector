@@ -1,0 +1,12 @@
+{
+  "name": "ansari-author-website",
+  "version": "1.0.0",
+  "description": "موقع الكاتب الأنصاري — موقع أدبي عربي مبني انطلاقاً من ملفات Markdown",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "verify": "node scripts/verify.mjs",
+    "check": "npm run build && npm run verify",
+    "dev": "node scripts/serve.mjs"
+  }
+}
