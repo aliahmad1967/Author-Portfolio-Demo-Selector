@@ -1,4 +1,6 @@
 :root {
+  color-scheme: light;
+
   /* Palette (strictly extracted tokens) */
   --color-1: #000000;
   --color-2: #1970F0;
@@ -32,6 +34,10 @@
   /* Shape, Elevation & Motion */
   --radius-sm: 100%;
   --shadow-sm: rgba(0, 0, 0, 0.05) 0px 4px 10px 0px;
+  --shadow-md: rgba(17, 35, 58, 0.12) 0px 16px 34px -14px;
+
+  /* Surfaces */
+  --page-bg: var(--color-6);
   --duration-fast: background-color 0.1s linear, outline 0.15s ease-in-out, transform 0.15s ease-in-out;
   --duration-base: 0.2s linear;
 }
@@ -50,13 +56,14 @@ html {
 
 body {
   margin: 0;
-  background-color: var(--color-6);
+  background-color: var(--page-bg);
   color: var(--color-1);
   font-family: var(--font-family);
   font-size: var(--text-base);
   font-weight: var(--weight-regular);
   line-height: var(--lh-base);
   -webkit-font-smoothing: antialiased;
+  transition: background-color var(--duration-base), color var(--duration-base);
 }
 
 img {
@@ -131,9 +138,12 @@ img {
   position: sticky;
   top: 0;
   z-index: 800;
-  background-color: var(--color-6);
+  background-color: rgba(255, 255, 255, 0.86);
   border-bottom: 1px solid var(--color-5);
   box-shadow: var(--shadow-sm);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  backdrop-filter: saturate(180%) blur(14px);
+  transition: background-color var(--duration-base), border-color var(--duration-base);
 }
 
 .header-inner {
@@ -326,7 +336,7 @@ img {
   text-decoration: none;
   border: 2px solid var(--color-2);
   cursor: pointer;
-  transition: var(--duration-fast);
+  transition: var(--duration-fast), box-shadow var(--duration-base);
 }
 
 .btn-block {
@@ -336,6 +346,11 @@ img {
 .btn-primary {
   background-color: var(--color-2);
   color: var(--color-6);
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
 }
 
 .btn-primary:hover {
@@ -715,11 +730,14 @@ img {
   background-color: var(--color-6);
   border: 1px solid var(--color-5);
   box-shadow: var(--shadow-sm);
-  transition: transform var(--duration-base), border-color var(--duration-base);
+  transition: transform var(--duration-base), border-color var(--duration-base),
+    box-shadow var(--duration-base);
 }
 
 .book-card:hover {
   border-color: var(--color-2);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
 }
 
 .book-cover-stage {
@@ -983,6 +1001,14 @@ img {
   background-color: var(--color-6);
   border: 1px solid var(--color-5);
   box-shadow: var(--shadow-sm);
+  transition: transform var(--duration-base), border-color var(--duration-base),
+    box-shadow var(--duration-base);
+}
+
+.review-card:hover {
+  border-color: var(--color-2);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
 }
 
 .review-badge {
@@ -1036,11 +1062,14 @@ img {
   background-color: var(--color-6);
   border: 1px solid var(--color-5);
   box-shadow: var(--shadow-sm);
-  transition: transform var(--duration-base), border-color var(--duration-base);
+  transition: transform var(--duration-base), border-color var(--duration-base),
+    box-shadow var(--duration-base);
 }
 
 .article-card:hover {
   border-color: var(--color-2);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
 }
 
 .article-cover-link {
@@ -1601,6 +1630,11 @@ img {
   cursor: not-allowed;
 }
 
+.form-input::placeholder {
+  color: var(--color-3);
+  opacity: 1;
+}
+
 .form-textarea {
   resize: vertical;
   min-height: 120px;
@@ -2119,4 +2153,98 @@ img {
   *::after {
     transition: none !important;
   }
+}
+
+/* Theme Toggle */
+.theme-toggle {
+  padding: 0;
+}
+
+.theme-icon {
+  display: none;
+  width: 18px;
+  height: 18px;
+}
+
+.theme-toggle .theme-icon-moon {
+  display: block;
+}
+
+:root[data-theme='dark'] .theme-toggle .theme-icon-moon {
+  display: none;
+}
+
+:root[data-theme='dark'] .theme-toggle .theme-icon-sun {
+  display: block;
+}
+
+/* Dark Theme */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-1: #E8EEF5;
+  --color-2: #4C9EF5;
+  --color-3: #9AAABB;
+  --color-4: #66B2F7;
+  --color-5: #27323F;
+  --color-6: #121A23;
+  --page-bg: #0B1118;
+  --shadow-sm: rgba(0, 0, 0, 0.5) 0px 4px 14px 0px;
+  --shadow-md: rgba(0, 0, 0, 0.55) 0px 18px 40px -16px;
+}
+
+:root[data-theme='dark'] .site-header {
+  background-color: rgba(18, 26, 35, 0.82);
+}
+
+:root[data-theme='dark'] .hero-section,
+:root[data-theme='dark'] .page-header {
+  background: linear-gradient(180deg, rgba(76, 158, 245, 0.14) 0%, var(--color-6) 100%);
+}
+
+:root[data-theme='dark'] .section-tinted {
+  background-color: rgba(148, 163, 184, 0.07);
+}
+
+:root[data-theme='dark'] .book-cover-stage {
+  background-color: rgba(148, 163, 184, 0.06);
+}
+
+:root[data-theme='dark'] .collector-band {
+  background: linear-gradient(135deg, var(--color-6) 40%, rgba(76, 158, 245, 0.6) 170%);
+  color: var(--color-1);
+  border-block: 1px solid var(--color-5);
+}
+
+:root[data-theme='dark'] .collector-title,
+:root[data-theme='dark'] .collector-chip {
+  color: var(--color-1);
+}
+
+:root[data-theme='dark'] .collector-desc,
+:root[data-theme='dark'] .collector-footnote {
+  color: var(--color-3);
+}
+
+:root[data-theme='dark'] .btn-dark-outline {
+  border-color: var(--color-1);
+  color: var(--color-1);
+}
+
+:root[data-theme='dark'] .btn-dark-outline:hover {
+  background-color: var(--color-1);
+  color: var(--color-6);
+}
+
+:root[data-theme='dark'] .utility-circle:active,
+:root[data-theme='dark'] .btn-primary:active,
+:root[data-theme='dark'] .btn-dark-outline:active {
+  color: var(--page-bg);
+}
+
+:root[data-theme='dark'] .admin-list-btn.is-active {
+  background-color: rgba(76, 158, 245, 0.12);
+}
+
+:root[data-theme='dark'] .admin-preview-body {
+  background-color: rgba(148, 163, 184, 0.06);
 }

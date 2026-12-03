@@ -27,6 +27,23 @@
 | color-5 | `#DFDFDF` | Text Light |
 | color-6 | `#FFFFFF` | Text Light |
 
+### Dark Mode
+
+The theme toggle (sun/moon in the header) switches the palette by setting
+`data-theme="dark"` on `<html>`. The choice is saved to `localStorage` and the
+inline head script applies it before first paint; with no saved choice the
+system `prefers-color-scheme` is used.
+
+| Token | Dark value | Role |
+|-------|-----------|------|
+| color-1 | `#E8EEF5` | Text Primary |
+| color-3 | `#9AAABB` | Text Secondary |
+| color-2 | `#4C9EF5` | Accent |
+| color-4 | `#66B2F7` | Accent Hover |
+| color-5 | `#27323F` | Borders |
+| color-6 | `#121A23` | Surfaces |
+| page-bg | `#0B1118` | Page background |
+
 ## Typography
 
 **Font stack:** Crisp Noto Sans Regular, Verdana, Roboto, sans-serif, FontAwesome, ui-sans-serif
