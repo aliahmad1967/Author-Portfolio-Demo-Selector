@@ -142,6 +142,18 @@ function renderLayout({
   ${canonicalUrl ? `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />` : ''}
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="${basePrefix}assets/favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('theme');
+        var theme = stored === 'dark' || stored === 'light'
+          ? stored
+          : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
   ${jsonLdHtml}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -174,6 +186,24 @@ function renderLayout({
         <a href="${basePrefix}books/index.html" class="utility-circle" aria-label="البحث في المؤلفات" title="المؤلفات">ك</a>
         <a href="${basePrefix}articles/index.html" class="utility-circle" aria-label="أرشيف المقالات" title="المقالات">م</a>
         <a href="${basePrefix}contact.html" class="utility-circle" aria-label="التواصل والندوات" title="التواصل">@</a>
+        <button
+          type="button"
+          class="icon-btn theme-toggle"
+          id="theme-toggle"
+          aria-label="تفعيل الوضع الليلي"
+          aria-pressed="false"
+          title="الوضع الليلي"
+        >
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z" fill="currentColor" />
+          </svg>
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="4.4" fill="currentColor" />
+            <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M12 2.4v2.2M12 19.4v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.4 12h2.2M19.4 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6" />
+            </g>
+          </svg>
+        </button>
         <button
           type="button"
           class="menu-toggle"

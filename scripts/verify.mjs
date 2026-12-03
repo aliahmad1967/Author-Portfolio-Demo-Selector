@@ -78,7 +78,23 @@ if (!fs.existsSync(path.join(distDir, '404.html'))) {
 
 const css = fs.readFileSync(path.join(rootDir, 'src', 'styles.css'), 'utf8');
 const hexes = [...new Set(css.match(/#[0-9a-fA-F]{3,8}/g) || [])].map((h) => h.toUpperCase());
-const allowedHexes = new Set(['#000000', '#1970F0', '#5F7285', '#0095EB', '#DFDFDF', '#FFFFFF']);
+const allowedHexes = new Set([
+  // Light palette
+  '#000000',
+  '#1970F0',
+  '#5F7285',
+  '#0095EB',
+  '#DFDFDF',
+  '#FFFFFF',
+  // Dark palette
+  '#0B1118',
+  '#121A23',
+  '#27323F',
+  '#E8EEF5',
+  '#9AAABB',
+  '#4C9EF5',
+  '#66B2F7',
+]);
 const disallowedHexes = hexes.filter((h) => !allowedHexes.has(h));
 if (disallowedHexes.length > 0) {
   errors.push(`Disallowed CSS hex colors: ${disallowedHexes.join(', ')}`);
