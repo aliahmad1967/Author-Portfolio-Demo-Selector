@@ -1038,6 +1038,7 @@ export function buildSite() {
         <button type="button" role="tab" class="filter-tab is-active" aria-selected="true" data-admin-tab="overview">نظرة عامة</button>
         <button type="button" role="tab" class="filter-tab" aria-selected="false" data-admin-tab="books">المؤلفات (${books.length})</button>
         <button type="button" role="tab" class="filter-tab" aria-selected="false" data-admin-tab="articles">المقالات (${articles.length})</button>
+        <button type="button" role="tab" class="filter-tab" aria-selected="false" data-admin-tab="profile">الملف الشخصي للكاتب</button>
         <button type="button" role="tab" class="filter-tab" aria-selected="false" data-admin-tab="pages">الصفحات والإعدادات</button>
         <button type="button" role="tab" class="filter-tab" aria-selected="false" data-admin-tab="media">مكتبة الصور (${imageFiles.length})</button>
       </div>
@@ -1076,6 +1077,8 @@ export function buildSite() {
             <div class="hero-actions admin-quick-actions">
               <button type="button" class="btn btn-primary" id="quick-new-book">+ إضافة كتاب جديد</button>
               <button type="button" class="btn btn-secondary" id="quick-new-article">+ كتابة مقالة جديدة</button>
+              <button type="button" class="btn btn-secondary" data-jump-tab="profile">تعديل الملف الشخصي</button>
+              <button type="button" class="btn btn-secondary" data-jump-tab="media">رفع صورة أو غلاف</button>
             </div>
           </div>
           <div class="contact-card">
@@ -1259,7 +1262,57 @@ export function buildSite() {
         </div>
       </div>
 
-      <!-- Tab 4: Singleton Pages & Settings -->
+      <!-- Tab 4: Author Profile -->
+      <div class="admin-panel" data-admin-panel="profile" hidden>
+        <form id="author-profile-form" class="admin-form admin-editor-wrap" novalidate>
+          <div class="admin-editor-head">
+            <h2 class="section-heading">الملف الشخصي للكاتب</h2>
+            <div class="admin-editor-actions">
+              <button type="submit" class="btn btn-primary btn-sm" id="save-author-profile-btn">حفظ الملف الشخصي</button>
+            </div>
+          </div>
+          <div class="admin-fields-grid">
+            <div class="form-field">
+              <label for="author-profile-title" class="form-label">عنوان الصفحة</label>
+              <input id="author-profile-title" type="text" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="author-profile-subtitle" class="form-label">العنوان الفرعي</label>
+              <input id="author-profile-subtitle" type="text" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="author-profile-portrait" class="form-label">الصورة الشخصية</label>
+              <select id="author-profile-portrait" class="form-input"></select>
+            </div>
+            <div class="form-field">
+              <label for="author-profile-portrait-alt" class="form-label">الوصف البديل للصورة</label>
+              <input id="author-profile-portrait-alt" type="text" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="author-profile-years" class="form-label">سنوات النشاط</label>
+              <input id="author-profile-years" type="text" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="author-profile-books" class="form-label">عدد الكتب</label>
+              <input id="author-profile-books" type="text" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="author-profile-articles" class="form-label">عدد المقالات</label>
+              <input id="author-profile-articles" type="text" class="form-input" />
+            </div>
+            <div class="form-field">
+              <label for="author-profile-awards" class="form-label">عدد الجوائز</label>
+              <input id="author-profile-awards" type="text" class="form-input" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="author-profile-markdown" class="form-label">السيرة الذاتية (Markdown)</label>
+            <textarea id="author-profile-markdown" rows="14" class="form-input admin-code-area"></textarea>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tab 5: Singleton Pages & Settings -->
       <div class="admin-panel" data-admin-panel="pages" hidden>
         <div class="admin-split">
           <aside class="admin-sidebar" aria-label="ملفات الإعدادات والصفحات">
@@ -1296,8 +1349,18 @@ export function buildSite() {
         </div>
       </div>
 
-      <!-- Tab 5: Media Library -->
+      <!-- Tab 6: Media Library -->
       <div class="admin-panel" data-admin-panel="media" hidden>
+        <div class="admin-upload-card">
+          <div>
+            <h2 class="section-heading">رفع صورة أو غلاف</h2>
+            <p class="section-lead">اختر صورة JPG أو PNG أو WebP أو SVG ليتم حفظها في مكتبة الموقع وإتاحتها فوراً للأغلفة والصورة الشخصية.</p>
+          </div>
+          <form id="media-upload-form" class="admin-upload-form">
+            <input id="media-upload-input" type="file" class="form-input" accept="image/jpeg,image/png,image/webp,image/svg+xml" />
+            <button type="submit" class="btn btn-primary" id="media-upload-btn">رفع الصورة</button>
+          </form>
+        </div>
         <div class="media-grid" id="media-grid"></div>
       </div>
     </div>

@@ -40,7 +40,7 @@ function readJsonBody(req) {
     let raw = '';
     req.on('data', (chunk) => {
       raw += chunk;
-      if (raw.length > 1024 * 1024) {
+      if (raw.length > 12 * 1024 * 1024) {
         reject(new Error('Payload too large'));
       }
     });
@@ -230,6 +230,19 @@ const server = http.createServer(async (req, res) => {
       }
       const mdContent = serializeMarkdown(body.frontmatter, body.markdown);
       fs.writeFileSync(targetPath, mdContent, 'utf8');
+      if (body.scope === 'singletons' && body.fileName === 'author.md') {
+        const sitePath = path.join(contentDir, 'site.md');
+        let siteContent = fs.readFileSync(sitePath, 'utf8');
+        const portrait = String(body.frontmatter.portrait || '').replace(/\r?\n/g, ' ').trim();
+        const portraitAlt = String(body.frontmatter.portraitAlt || '').replace(/\r?\n/g, ' ').trim();
+        if (portrait) {
+          siteContent = siteContent.replace(/^authorImage:\s.*$/m, `authorImage: ${portrait}`);
+        }
+        if (portraitAlt) {
+          siteContent = siteContent.replace(/^authorImageAlt:\s.*$/m, `authorImageAlt: ${portraitAlt}`);
+        }
+        fs.writeFileSync(sitePath, siteContent, 'utf8');
+      }
       buildSite();
       const manifest = readManifest();
       sendJson(res, 200, { ok: true, manifest });
@@ -256,6 +269,52 @@ const server = http.createServer(async (req, res) => {
       buildSite();
       const manifest = readManifest();
       sendJson(res, 200, { ok: true, manifest });
+    } catch (err) {
+      sendJson(res, 400, { ok: false, error: err.message });
+    }
+    return;
+  }
+
+  if (urlPath === '/api/upload' && req.method === 'POST') {
+    if (!requireCmsAuth(req, res)) return;
+    try {
+      const body = await readJsonBody(req);
+      const originalName = String(body.fileName || '').trim();
+      const base64 = String(body.data || '').replace(/^data:[^;]+;base64,/, '');
+      const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml']);
+      const contentType = String(body.contentType || '');
+      if (!allowedTypes.has(contentType)) {
+        sendJson(res, 400, { ok: false, error: 'يجب رفع صورة بصيغة JPG أو PNG أو WebP أو SVG.' });
+        return;
+      }
+      if (!base64) {
+        sendJson(res, 400, { ok: false, error: 'لم يتم اختيار ملف صورة.' });
+        return;
+      }
+      const extMap = {
+        'image/jpeg': '.jpg',
+        'image/png': '.png',
+        'image/webp': '.webp',
+        'image/svg+xml': '.svg',
+      };
+      const stem = originalName
+        .replace(/\.[^.]+$/, '')
+        .normalize('NFKD')
+        .replace(/[^\x20-\x7E]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'author-image';
+      const fileName = `${stem}${extMap[contentType]}`;
+      const imagesDir = path.join(rootDir, 'assets', 'images');
+      fs.mkdirSync(imagesDir, { recursive: true });
+      fs.writeFileSync(path.join(imagesDir, fileName), Buffer.from(base64, 'base64'));
+      buildSite();
+      const manifest = readManifest();
+      sendJson(res, 200, {
+        ok: true,
+        path: `assets/images/${fileName}`,
+        manifest,
+      });
     } catch (err) {
       sendJson(res, 400, { ok: false, error: err.message });
     }

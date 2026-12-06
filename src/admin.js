@@ -501,6 +501,55 @@
     showStatus(`تم تنزيل الملف ${p.fileName} بصيغة Markdown.`);
   });
 
+  // --- AUTHOR PROFILE ---
+  const authorProfileForm = document.getElementById('author-profile-form');
+  const authorProfileSaveBtn = document.getElementById('save-author-profile-btn');
+
+  function loadAuthorProfile() {
+    if (!state.manifest) return;
+    const item = state.manifest.singletons.find((s) => s.key === 'author.md');
+    if (!item) return;
+    populateImageSelect(document.getElementById('author-profile-portrait'), item.data.portrait);
+    document.getElementById('author-profile-title').value = item.data.title || '';
+    document.getElementById('author-profile-subtitle').value = item.data.subtitle || '';
+    document.getElementById('author-profile-portrait-alt').value = item.data.portraitAlt || '';
+    document.getElementById('author-profile-years').value = item.data.yearsActive || '';
+    document.getElementById('author-profile-books').value = item.data.booksCount || '';
+    document.getElementById('author-profile-articles').value = item.data.articlesCount || '';
+    document.getElementById('author-profile-awards').value = item.data.awardsCount || '';
+    document.getElementById('author-profile-markdown').value = item.markdown || '';
+    authorProfileSaveBtn.disabled = !state.liveApi;
+  }
+
+  authorProfileForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!state.liveApi) return;
+    const payload = {
+      scope: 'singletons',
+      fileName: 'author.md',
+      frontmatter: {
+        title: document.getElementById('author-profile-title').value.trim(),
+        subtitle: document.getElementById('author-profile-subtitle').value.trim(),
+        portrait: document.getElementById('author-profile-portrait').value,
+        portraitAlt: document.getElementById('author-profile-portrait-alt').value.trim(),
+        yearsActive: document.getElementById('author-profile-years').value.trim(),
+        booksCount: document.getElementById('author-profile-books').value.trim(),
+        articlesCount: document.getElementById('author-profile-articles').value.trim(),
+        awardsCount: document.getElementById('author-profile-awards').value.trim(),
+      },
+      markdown: document.getElementById('author-profile-markdown').value,
+    };
+    authorProfileSaveBtn.disabled = true;
+    try {
+      const data = await postJson('/api/save', payload);
+      applyManifest(data.manifest);
+      showStatus('تم حفظ الملف الشخصي للكاتب وإعادة بناء الموقع بنجاح.');
+    } catch (err) {
+      showStatus(err.message, true);
+    } finally {
+      authorProfileSaveBtn.disabled = false;
+    }
+  });
   // --- MEDIA GALLERY ---
   const mediaGridEl = document.getElementById('media-grid');
   function renderMediaGallery() {
@@ -531,6 +580,48 @@
     });
   }
 
+  const mediaUploadForm = document.getElementById('media-upload-form');
+  const mediaUploadInput = document.getElementById('media-upload-input');
+  const mediaUploadBtn = document.getElementById('media-upload-btn');
+
+  mediaUploadForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!state.liveApi) {
+      showStatus('يجب تسجيل الدخول وفتح لوحة التحكم من خادم npm run dev لرفع الصور.', true);
+      return;
+    }
+    const file = mediaUploadInput.files && mediaUploadInput.files[0];
+    if (!file) {
+      showStatus('يرجى اختيار صورة أولاً.', true);
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      showStatus('حجم الصورة كبير جداً. الحد الأقصى 8 ميغابايت.', true);
+      return;
+    }
+    mediaUploadBtn.disabled = true;
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('تعذر قراءة ملف الصورة.'));
+        reader.readAsDataURL(file);
+      });
+      const data = await postJson('/api/upload', {
+        fileName: file.name,
+        contentType: file.type,
+        data: dataUrl,
+      });
+      applyManifest(data.manifest);
+      mediaUploadInput.value = '';
+      showStatus(`تم رفع الصورة بنجاح واختيار مسارها: ${data.path}`);
+    } catch (err) {
+      showStatus(err.message, true);
+    } finally {
+      mediaUploadBtn.disabled = false;
+    }
+  });
+
   // --- API OPERATIONS ---
   async function postJson(url, body) {
     const res = await fetch(url, {
@@ -538,7 +629,16 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
-    const data = await res.json();
+    const responseText = await res.text();
+    let data;
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      if (responseText.trimStart().startsWith('<')) {
+        throw new Error('تعذر الوصول إلى واجهة لوحة التحكم. أوقف خادم npm run dev وأعد تشغيله ثم حدّث الصفحة.');
+      }
+      throw new Error('استجابة الخادم غير صالحة. أعد تشغيل npm run dev وحاول مرة أخرى.');
+    }
     if (!res.ok || !data.ok) {
       throw new Error(data.error || 'تعذر تنفيذ العملية.');
     }
@@ -566,6 +666,7 @@
     loadBookIntoForm();
     renderArticlesSidebar();
     loadArticleIntoForm();
+    loadAuthorProfile();
     renderPagesSidebar();
     loadPageIntoForm();
     renderMediaGallery();
