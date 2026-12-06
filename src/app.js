@@ -8,6 +8,37 @@
  */
 
 (function () {
+  // 0. Theme (dark mode) toggle
+  const themeToggle = document.getElementById('theme-toggle');
+  const rootElement = document.documentElement;
+
+  const syncThemeToggle = (theme) => {
+    if (!themeToggle) return;
+    const isDark = theme === 'dark';
+    themeToggle.setAttribute('aria-pressed', String(isDark));
+    themeToggle.setAttribute('aria-label', isDark ? 'تفعيل الوضع النهاري' : 'تفعيل الوضع الليلي');
+    themeToggle.setAttribute('title', isDark ? 'الوضع النهاري' : 'الوضع الليلي');
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', isDark ? '#0B1118' : '#FFFFFF');
+    }
+  };
+
+  syncThemeToggle(rootElement.getAttribute('data-theme') || 'light');
+
+  if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+      const nextTheme = rootElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      rootElement.setAttribute('data-theme', nextTheme);
+      try {
+        localStorage.setItem('theme', nextTheme);
+      } catch (error) {
+        /* Storage unavailable — theme still applies for this session. */
+      }
+      syncThemeToggle(nextTheme);
+    });
+  }
+
   // 1. Mobile navigation toggle
   const menuToggle = document.getElementById('menu-toggle');
   const primaryNav = document.getElementById('primary-nav');
